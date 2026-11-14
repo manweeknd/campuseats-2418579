@@ -1,13 +1,19 @@
 import { useLocalStorage } from "../hooks/useLocalStorage";
+import { useAuth } from "../hooks/useAuth";
 
 function MenuItemCard({ item, vendorId, onAdd }) {
-  const [recentItems, setRecentItems] = useLocalStorage("recently_viewed", []);
+  const { user } = useAuth();
+
+  // Rule: user-specific key or null for guests
+  const storageKey = user?.uid ? `ce-recently-viewed-${user.uid}` : null;
+  const [recentItems, setRecentItems] = useLocalStorage(storageKey, []);
 
   const handleAddClick = () => {
-    const itemWithVendor = { ...item, vendorId };
-
-    const filtered = recentItems.filter((i) => i.id !== item.id);
-    setRecentItems([itemWithVendor, ...filtered].slice(0, 5));
+    if (user?.uid) {
+      const itemWithVendor = { ...item, vendorId };
+      const filtered = recentItems.filter((i) => i.id !== item.id);
+      setRecentItems([itemWithVendor, ...filtered].slice(0, 5));
+    }
 
     onAdd(item);
   };

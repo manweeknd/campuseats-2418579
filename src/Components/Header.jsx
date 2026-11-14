@@ -1,12 +1,20 @@
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useCart } from "../hooks/useCart.js";
+import { useAuth } from "../hooks/useAuth.js";
 
 export default function Header() {
   const { count } = useCart();
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  async function handleLogout() {
+    await logout();
+    navigate("/");
+  }
 
   return (
     <header className="header">
-      {/* Wrap the logo in a Link pointing to /vendors */}
+      {/* Wrap the logo in a Link pointing to / */}
       <h1 className="logo">
         <Link to="/" style={{ textDecoration: "none", color: "inherit" }}>
           CampusEats
@@ -33,6 +41,33 @@ export default function Header() {
         >
           Cart <span className="badge">{count}</span>
         </NavLink>
+
+        {user ? (
+          <>
+            <span className="nav-greeting">
+              Hi, {user.displayName || user.email}
+            </span>
+            <button
+              onClick={handleLogout}
+              className="link btn-link"
+              style={{
+                background: "none",
+                border: "none",
+                cursor: "pointer",
+                font: "inherit",
+              }}
+            >
+              Log out
+            </button>
+          </>
+        ) : (
+          <NavLink
+            to="/login"
+            className={({ isActive }) => (isActive ? "link active" : "link")}
+          >
+            Log in
+          </NavLink>
+        )}
       </nav>
     </header>
   );

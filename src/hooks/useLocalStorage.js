@@ -1,12 +1,39 @@
 import { useEffect, useState } from "react";
-// Step 1: a custom hook. Same shape as useState, but the value survives a page refresh.
+
 export function useLocalStorage(key, initialValue) {
   const [value, setValue] = useState(() => {
-    const saved = localStorage.getItem(key);
-    return saved !== null ? JSON.parse(saved) : initialValue;
+    if (!key) return initialValue;
+    try {
+      const saved = localStorage.getItem(key);
+      return saved !== null ? JSON.parse(saved) : initialValue;
+    } catch {
+      return initialValue;
+    }
   });
+
+  // Re-sync state when the key changes (e.g., User A logs out, or User B logs in)
   useEffect(() => {
-    localStorage.setItem(key, JSON.stringify(value));
+    if (!key) {
+      setValue(initialValue);
+      return;
+    }
+    try {
+      const saved = localStorage.getItem(key);
+      setValue(saved !== null ? JSON.parse(saved) : initialValue);
+    } catch {
+      setValue(initialValue);
+    }
+  }, [key]);
+
+  // Save to localStorage only when a valid user key exists (skips guests)
+  useEffect(() => {
+    if (!key) return;
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+    } catch (error) {
+      console.error("Failed to save to localStorage:", error);
+    }
   }, [key, value]);
+
   return [value, setValue];
 }

@@ -1,18 +1,25 @@
 import { createContext, useContext } from "react";
-// Import your useLocalStorage hook path appropriately:
 import { useLocalStorage } from "../hooks/useLocalStorage";
+import { useAuth } from "../hooks/useAuth";
 
 export const CartContext = createContext();
 
 export function CartProvider({ children }) {
-  const [cart, setCart] = useLocalStorage("cart", []);
-  const [orders, setOrders] = useLocalStorage("orders", []);
+  const { user } = useAuth();
+
+  // Rule: Save per user using a key ending in user.uid, or null for guests
+  const cartKey = user?.uid ? `ce-cart-${user.uid}` : null;
+  const ordersKey = user?.uid ? `ce-orders-${user.uid}` : null;
+
+  const [cart, setCart] = useLocalStorage(cartKey, []);
+  const [orders, setOrders] = useLocalStorage(ordersKey, []);
 
   // Compute total quantity and total price
   const count = cart.reduce((sum, line) => sum + line.qty, 0);
   const total = cart.reduce((sum, line) => sum + line.item.price * line.qty, 0);
 
   function addToCart(item) {
+    if (!user?.uid) return; // Guests cannot add to cart / save items
     setCart((prevCart) => {
       const existing = prevCart.find((line) => line.item.id === item.id);
       if (existing) {
@@ -25,6 +32,7 @@ export function CartProvider({ children }) {
   }
 
   function changeQty(itemId, delta) {
+    if (!user?.uid) return;
     setCart((prevCart) =>
       prevCart
         .map((line) =>
@@ -35,10 +43,12 @@ export function CartProvider({ children }) {
   }
 
   function removeFromCart(itemId) {
+    if (!user?.uid) return;
     setCart((prevCart) => prevCart.filter((line) => line.item.id !== itemId));
   }
 
   function placeOrder(details) {
+    if (!user?.uid) return;
     const newOrder = {
       ...details,
       items: cart,
@@ -67,7 +77,6 @@ export function CartProvider({ children }) {
   );
 }
 
-// Custom hook to consume the cart context easily
 export function useCart() {
   const context = useContext(CartContext);
   if (!context) {
