@@ -1,18 +1,21 @@
-import { useLocalStorage } from "../hooks/useLocalStorage";
-import { useAuth } from "../hooks/useAuth";
+import { useAuth } from "../hooks/useAuth.js";
+import { useRecent } from "../hooks/useRecent.js";
+import { recordRecentlyViewed } from "../services/recent.js";
 
 function MenuItemCard({ item, vendorId, onAdd }) {
   const { user } = useAuth();
+  const { recentItems } = useRecent();
 
-  // Rule: user-specific key or null for guests
-  const storageKey = user?.uid ? `ce-recently-viewed-${user.uid}` : null;
-  const [recentItems, setRecentItems] = useLocalStorage(storageKey, []);
-
-  const handleAddClick = () => {
+  const handleAddClick = async () => {
     if (user?.uid) {
-      const itemWithVendor = { ...item, vendorId };
-      const filtered = recentItems.filter((i) => i.id !== item.id);
-      setRecentItems([itemWithVendor, ...filtered].slice(0, 5));
+      try {
+        await recordRecentlyViewed(user.uid, recentItems, {
+          ...item,
+          vendorId,
+        });
+      } catch (err) {
+        console.error("Could not update recently viewed items:", err);
+      }
     }
 
     onAdd(item);
@@ -26,7 +29,7 @@ function MenuItemCard({ item, vendorId, onAdd }) {
       <p className="tag">{item.category}</p>
       <h3>{item.name}</h3>
       <p className="muted">{item.description}</p>
-      <p className="price">RM {item.price.toFixed(2)}</p>
+      <p className="price">RM {Number(item.price ?? 0).toFixed(2)}</p>
 
       <button
         className="btn"
@@ -38,4 +41,5 @@ function MenuItemCard({ item, vendorId, onAdd }) {
     </article>
   );
 }
+
 export default MenuItemCard;

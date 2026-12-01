@@ -9,10 +9,8 @@ export function CartProvider({ children }) {
 
   // Rule: Save per user using a key ending in user.uid, or null for guests
   const cartKey = user?.uid ? `ce-cart-${user.uid}` : null;
-  const ordersKey = user?.uid ? `ce-orders-${user.uid}` : null;
 
   const [cart, setCart] = useLocalStorage(cartKey, []);
-  const [orders, setOrders] = useLocalStorage(ordersKey, []);
 
   // Compute total quantity and total price
   const count = cart.reduce((sum, line) => sum + line.qty, 0);
@@ -47,15 +45,7 @@ export function CartProvider({ children }) {
     setCart((prevCart) => prevCart.filter((line) => line.item.id !== itemId));
   }
 
-  function placeOrder(details) {
-    if (!user?.uid) return;
-    const newOrder = {
-      ...details,
-      items: cart,
-      total,
-      date: new Date().toISOString(),
-    };
-    setOrders((prevOrders) => [newOrder, ...prevOrders]);
+  function clearCart() {
     setCart([]);
   }
 
@@ -63,13 +53,12 @@ export function CartProvider({ children }) {
     <CartContext.Provider
       value={{
         cart,
-        orders,
         count,
         total,
         addToCart,
         changeQty,
         removeFromCart,
-        placeOrder,
+        clearCart,
       }}
     >
       {children}

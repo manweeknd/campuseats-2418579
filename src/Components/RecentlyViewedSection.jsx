@@ -1,20 +1,15 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { useLocalStorage } from "../hooks/useLocalStorage";
-import { useAuth } from "../hooks/useAuth";
+import { useAuth } from "../hooks/useAuth.js";
+import { useRecent } from "../hooks/useRecent.js";
 
 export default function RecentlyViewedSection() {
   const { user } = useAuth();
+  const { recentItems } = useRecent();
 
-  // Rule: For guests, use a fixed default and do not save/load user keys
-  if (!user?.uid) {
+  if (!user?.uid || recentItems.length === 0) {
     return null;
   }
-
-  const storageKey = `ce-recently-viewed-${user.uid}`;
-  const [recentItems] = useLocalStorage(storageKey, []);
-
-  if (recentItems.length === 0) return null;
 
   return (
     <section className="recently-viewed-section" style={{ marginTop: "2rem" }}>
@@ -34,7 +29,7 @@ export default function RecentlyViewedSection() {
                 {item.description || "No description available."}
               </p>
               <p className="price" style={{ fontWeight: "bold" }}>
-                RM {item.price ? item.price.toFixed(2) : "0.00"}
+                RM {Number(item.price ?? 0).toFixed(2)}
               </p>
 
               <Link
