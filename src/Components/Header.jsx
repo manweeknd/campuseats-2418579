@@ -4,7 +4,7 @@ import { useAuth } from "../hooks/useAuth.js";
 
 export default function Header() {
   const { count } = useCart();
-  const { user, logout } = useAuth();
+  const { user, role, logout } = useAuth();
   const navigate = useNavigate();
 
   async function handleLogout() {
@@ -14,7 +14,6 @@ export default function Header() {
 
   return (
     <header className="header">
-      {/* Wrap the logo in a Link pointing to / */}
       <h1 className="logo">
         <Link to="/" style={{ textDecoration: "none", color: "inherit" }}>
           CampusEats
@@ -27,6 +26,34 @@ export default function Header() {
         >
           Vendors
         </NavLink>
+
+        {role === "vendor" && (
+          <NavLink
+            to="/dashboard"
+            className={({ isActive }) => (isActive ? "link active" : "link")}
+          >
+            Dashboard
+          </NavLink>
+        )}
+
+        {role === "admin" && (
+          <NavLink
+            to="/admin"
+            className={({ isActive }) => (isActive ? "link active" : "link")}
+          >
+            Admin
+          </NavLink>
+        )}
+
+        {role === "student" && (
+          <NavLink
+            to="/become-vendor"
+            className={({ isActive }) => (isActive ? "link active" : "link")}
+          >
+            Sell food
+          </NavLink>
+        )}
+
         <NavLink
           to="/orders"
           className={({ isActive }) => (isActive ? "link active" : "link")}
@@ -45,7 +72,7 @@ export default function Header() {
         {user ? (
           <>
             <span className="nav-greeting">
-              Hi, {user.displayName || user.email}
+              Hi, {user.displayName || user.email} {role ? `(${role})` : ""}
             </span>
             <button
               onClick={handleLogout}

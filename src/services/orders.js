@@ -11,6 +11,8 @@ import {
 } from "firebase/firestore";
 import { db } from "../firebase.js";
 
+export const STATUSES = ["Received", "Preparing", "Ready", "Collected"];
+
 // One order per vendor in the cart, all in a single batch.
 export async function placeOrders(user, cart, details) {
   const byVendor = new Map();
@@ -18,6 +20,7 @@ export async function placeOrders(user, cart, details) {
     const lines = byVendor.get(line.item.vendorId) ?? [];
     byVendor.set(line.item.vendorId, [...lines, line]);
   }
+
   const batch = writeBatch(db);
   for (const [vendorId, lines] of byVendor) {
     const ref = doc(collection(db, "orders")); // new document, auto id
@@ -28,6 +31,7 @@ export async function placeOrders(user, cart, details) {
       pickupTime: details.pickupTime,
       vendorId,
       vendorName: lines[0].item.vendorName,
+      vendorOwnerUid: lines[0].item.vendorOwnerUid ?? null,
       items: lines.map(({ item, qty }) => ({
         itemId: item.id,
         name: item.name,
@@ -39,13 +43,13 @@ export async function placeOrders(user, cart, details) {
       createdAt: serverTimestamp(),
     });
   }
+
   await batch.commit();
 }
 
 export function subscribeToMyOrders(uid, onData, onError) {
   const q = query(collection(db, "orders"), where("studentUid", "==", uid));
 
-  // Hint: the field is 'studentUid' and it must equal uid.
   return onSnapshot(
     q,
     (snapshot) => {
@@ -60,6 +64,31 @@ export function subscribeToMyOrders(uid, onData, onError) {
     },
     onError,
   );
+}
+
+export function subscribeToVendorOrders(ownerUid, onData, onError) {
+  const q = query(
+    collection(db, "orders"),
+    where("vendorOwnerUid", "==", ownerUid),
+  );
+
+  return onSnapshot(
+    q,
+    (snapshot) => {
+      const orders = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+      orders.sort(
+        (a, b) =>
+          (b.createdAt?.toMillis?.() ?? Date.now()) -
+          (a.createdAt?.toMillis?.() ?? Date.now()),
+      );
+      onData(orders);
+    },
+    onError,
+  );
+}
+
+export function updateOrderStatus(orderId, status) {
+  return updateDoc(doc(db, "orders", orderId), { status });
 }
 
 // Update: change ONE field. The other fields of the order stay as they are.

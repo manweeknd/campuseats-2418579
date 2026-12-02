@@ -30,3 +30,18 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 - What I asked for: Code for new files
 - What I kept, changed or rejected, and why: i kept all the codes by gemini
 - One thing the AI got wrong and how I fixed it: -
+
+
+## Week 7
+
+- Tool(s): Gemini
+- What I asked for: Codes to fix my personal features
+- What I kept, changed or rejected, and why: i kept all the codes by gemini
+- One thing the AI got wrong and how I fixed it: -
+
+
+## Week 8
+- Tool(s): Gemini
+- What I asked for: Codes to fix my personal features
+- What I kept, changed or rejected, and why: i kept all the codes by gemini
+- One thing the AI got wrong and how I fixed it: -
