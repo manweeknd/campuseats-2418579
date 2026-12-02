@@ -1,3 +1,4 @@
+import { lazy } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { CartProvider } from "./context/CartProvider.jsx";
 import Layout from "./Components/Layout.jsx";
@@ -8,13 +9,14 @@ import OrdersPage from "./pages/OrdersPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import RegisterPage from "./pages/RegisterPage.jsx";
-import SeedPage from "./pages/SeedPage.jsx";
 import BecomeVendorPage from "./pages/BecomeVendorPage.jsx";
-import DashboardPage from "./pages/DashboardPage.jsx";
-import AdminPage from "./pages/AdminPage.jsx";
 import { AuthProvider } from "./context/AuthProvider.jsx";
 import ProtectedRoute from "./Components/ProtectedRoute.jsx";
 import RoleRoute from "./Components/RoleRoute.jsx";
+
+const SeedPage = lazy(() => import("./pages/SeedPage.jsx"));
+const DashboardPage = lazy(() => import("./pages/DashboardPage.jsx"));
+const AdminPage = lazy(() => import("./pages/AdminPage.jsx"));
 
 export default function App() {
   return (

@@ -1,6 +1,7 @@
 import { useAuth } from "../hooks/useAuth.js";
 import { useRecent } from "../hooks/useRecent.js";
 import { recordRecentlyViewed } from "../services/recent.js";
+import { memo } from "react";
 
 function MenuItemCard({ item, vendorId, onAdd }) {
   const { user } = useAuth();
@@ -42,4 +43,4 @@ function MenuItemCard({ item, vendorId, onAdd }) {
   );
 }
 
-export default MenuItemCard;
+export default memo(MenuItemCard);
