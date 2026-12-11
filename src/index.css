@@ -556,3 +556,13 @@ a.card:hover {
   background: var(--green);
   color: #fff;
 }
+
+@media (max-width: 390px) {
+  header,
+  .header,
+  .nav,
+  .nav-links {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+}

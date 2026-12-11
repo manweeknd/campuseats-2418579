@@ -1,11 +1,13 @@
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useCart } from "../hooks/useCart.js";
 import { useAuth } from "../hooks/useAuth.js";
+import { useInstallPrompt } from "../hooks/useInstallPrompt.js";
 
 export default function Header() {
   const { count } = useCart();
   const { user, role, logout } = useAuth();
   const navigate = useNavigate();
+  const { canInstall, install } = useInstallPrompt();
 
   async function handleLogout() {
     await logout();
@@ -94,6 +96,11 @@ export default function Header() {
           >
             Log in
           </NavLink>
+        )}
+        {canInstall && (
+          <button type="button" className="btn install-btn" onClick={install}>
+            Install app
+          </button>
         )}
       </nav>
     </header>
